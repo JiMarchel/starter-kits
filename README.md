@@ -1,194 +1,159 @@
-Welcome to your new TanStack Start app!
+# stater-kit
 
-# Getting Started
+Starter kit React 19 + Vite 8 + TypeScript, TanStack Router (file-based routing), Tailwind CSS 4, dan komponen shadcn/base-ui. Struktur kode mengikuti Feature-Sliced Design (FSD) v2.1 dengan tiga layer: `app/`, `pages/`, dan `shared/`.
 
-To run this application:
+## Menjalankan proyek
 
 ```bash
 bun install
-bun --bun run dev
+bun run dev
 ```
 
-# Building For Production
-
-To build this application for production:
+Build produksi:
 
 ```bash
-bun --bun run build
+bun run build
 ```
+
+## Struktur
+
+```text
+src/
+  app/                  # Inisialisasi aplikasi: entry, router, layout, styles
+    main.tsx            # Entry point: RouterProvider + global.css
+    router.tsx          # Konfigurasi router
+    layout/             # Root layout (shell) + public API
+      root-layout.tsx
+      index.ts          # Public API slice
+    styles/global.css   # Tailwind 4 + tema shadcn
+  pages/
+    login/              # Halaman login
+      ui/login-page.tsx
+      index.ts          # Public API slice
+    signup/             # Halaman signup
+      ui/signup-page.tsx
+      index.ts          # Public API slice
+  shared/
+    ui/                 # UI kit dan wrapper form tanpa logika bisnis
+    lib/cn.ts           # Utilitas cn
+  routes/
+    __root.tsx          # Thin wrapper: createRootRoute + RootLayout
+    index.tsx           # Thin wrapper: createFileRoute('/') + LoginPage
+    signup.tsx          # Thin wrapper: createFileRoute('/signup') + SignupPage
+  routeTree.gen.ts      # Generated oleh TanStack Router, jangan edit manual
+
+Semua nama file di `src/` memakai kebab-case, misalnya `root-layout.tsx` dan `login-page.tsx`.
+```
+
+Arah import FSD: `app → pages → shared`. Modul hanya mengimpor layer di bawahnya, dan konsumen luar hanya memakai `index.ts` dari sebuah slice.
+
+## Menambah halaman
+
+1. Buat slice `src/pages/<nama>/ui/` berisi komponen halaman, lalu ekspor lewat `src/pages/<nama>/index.ts`.
+2. Buat file route tipis `src/routes/<nama>.tsx` yang memanggil `createFileRoute(...)` dan mengimpor halaman dari `@/pages/<nama>`.
+3. Biarkan TanStack Router membuat ulang `src/routeTree.gen.ts`.
+
+Logika spesifik halaman (state, form, pengambilan data) tetap di page slice. Pindahkan ke layer lain hanya jika kode itu benar-benar dipakai 2+ tempat dan batasnya jelas. Jangan membuat folder `features/`, `entities/`, atau `widgets/` yang kosong.
 
 ## Styling
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-## Linting & Formatting
-
-
-This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
-
-```bash
-bun --bun run lint
-bun --bun run format
-bun --bun run check
-```
-
-
+Tailwind CSS 4 diimpor di `src/app/styles/global.css` bersama variabel tema shadcn. Untuk melepaskan Tailwind: hapus `tailwindcss()` dari `plugins` di `vite.config.ts`, hapus `tailwindcss` dan `@tailwindcss/vite` dari `package.json`, lalu ganti isi `global.css`.
 
 ## Routing
 
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
+File di `src/routes/` adalah rute berbasis file. Isinya thin wrapper: mendefinisikan route dan mengarahkan ke komponen dari `pages/` atau layout dari `app/`. Root layout ada di `src/app/layout/root-layout.tsx`, sedangkan `src/routes/__root.tsx` hanya menghubungkannya ke `createRootRoute`.
 
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
+Untuk navigasi SPA, gunakan `Link` dari `@tanstack/react-router`:
 
 ```tsx
-import { Link } from "@tanstack/react-router";
+import { Link } from '@tanstack/react-router'
+
+;<Link to="/about">About</Link>
 ```
 
-Then anywhere in your JSX you can use it like so:
+## Form
+
+`src/shared/ui/form/` membungkus TanStack Form dengan pola FSD. Field component yang tersedia: `Input` (toggle password), `TextArea`, `CheckBox`, `Select`, `InputGroup`, `PhoneInput`, `Radio`, `Otp`, `DatePicker`, `DropZone`, dan `CurrencyInput` (plus `formatIdrInput`/`formatUsdInput`). Semua field siap dipakai lewat `form.AppField`.
 
 ```tsx
-<Link to="/about">About</Link>
-```
+import { z } from 'zod'
 
-This will create a link that will navigate to the `/about` route.
+import { useAppForm } from '@/shared/ui/form'
 
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
+const emailSchema = z
+  .string()
+  .min(1, 'Email wajib diisi')
+  .email('Email tidak valid')
 
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
+export function ExampleForm() {
+  const form = useAppForm({
+    defaultValues: { email: '' },
+    onSubmit: async ({ value }) => {
+      // pasang integrasi nyata di sini
     },
-  },
-})
-```
+  })
 
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
   return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        form.handleSubmit()
+      }}
+    >
+      <form.AppField name="email" validators={{ onChange: emailSchema }}>
+        {(field) => <field.Input label="Email" type="email" required />}
+      </form.AppField>
+      <button type="submit">Kirim</button>
+    </form>
   )
 }
 ```
 
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
+`FormBase` merender label, deskripsi, dan `FieldError` dari meta field. `useFieldContext` dan `useFormContext` tersedia untuk field kustom.
 
+Field lain dipakai dengan pola `form.AppField` yang sama, misalnya `Select`:
 
+```tsx
+<form.AppField name="country" validators={{ onChange: required }}>
+  {(field) => (
+    <field.Select
+      label="Negara"
+      placeholder="Pilih negara"
+      data={[
+        { label: 'Indonesia', value: 'id' },
+        { label: 'Singapore', value: 'sg' },
+      ]}
+      required
+    />
+  )}
+</form.AppField>
+```
 
-# Learn More
+`PhoneInput` memakai nilai `{ phoneCode, phoneNumber }`, `DropZone` memakai `File | null`, dan `CurrencyInput` menyimpan string angka yang sudah disanitasi.
 
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
+## Lint, format, dan gate
 
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+```bash
+bun run lint        # ESLint
+bun run lint:fsd    # Steiger: aturan arsitektur FSD
+bun run check       # Prettier --check
+bun run format      # Prettier --write + eslint --fix (menulis ulang seluruh repo)
+```
+
+Gate sebelum mengirim perubahan:
+
+```bash
+./node_modules/.bin/tsc --noEmit
+bun run lint
+bun run lint:fsd
+bun run build
+```
+
+`bun run check` saat ini masih melaporkan file bawaan yang bukan kode aplikasi; jalankan Prettier hanya pada file yang diubah.
+
+## Referensi
+
+- [TanStack Router](https://tanstack.com/router)
+- [Feature-Sliced Design](https://fsd.how)
+- [Tailwind CSS](https://tailwindcss.com/)
