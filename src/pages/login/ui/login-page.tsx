@@ -4,7 +4,7 @@ import { LoginForm } from '@/shared/ui/login-form'
 
 export function LoginPage() {
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
+    <div className="flex flex-1 items-center justify-center p-6">
       <LoginForm
         switchLink={
           <>
@@ -12,6 +12,6 @@ export function LoginPage() {
           </>
         }
       />
-    </main>
+    </div>
   )
 }

@@ -41,8 +41,13 @@ src/
     main.tsx                # Entry: RouterProvider + global.css
     router.tsx              # createRouter + deklarasi Register
     layout/
-      root-layout.tsx       # Shell utama (Outlet + devtools)
+      root-layout.tsx       # Shell utama (navbar + Outlet + devtools)
+      navbar.tsx            # Navigasi + tombol toggle tema
+      theme-toggle.tsx      # Tombol ikon terang/gelap
       index.ts              # Public API slice/layout
+    theme/
+      theme-provider.tsx    # State dan penyimpanan tema
+      index.ts              # Public API segment
     styles/global.css       # Tailwind 4 + variabel tema shadcn
   pages/                    # Komposisi tingkat halaman
     login/
@@ -193,7 +198,9 @@ Semua variabel tema ada di `src/app/styles/global.css`. Jangan membuat file CSS 
 4. Salin blok `:root` dan `.dark` ke `src/app/styles/global.css`, mengganti nilai yang sudah ada. Jika ekspor juga memuat blok `@theme inline`, gunakan blok itu sebagai pengganti blok `@theme inline` yang lama.
 5. Jalankan `bun run build` dan cek halaman di browser, termasuk mode gelap.
 
-Mode gelap memakai kelas `.dark` pada elemen root. Pastikan blok `.dark` ikut ter-update saat mengganti tema.
+Mode gelap memakai kelas `.dark` pada elemen `<html>`. Pastikan blok `.dark` ikut ter-update saat mengganti tema.
+
+Starter kit sudah menyediakan navbar dengan tombol ikon di sisi kanan untuk beralih terang/gelap. Status disimpan di `localStorage` dengan kunci `stater-kit-theme`; jika belum ada pilihan, sistem yang diikuti. Skrip kecil di `index.html` menerapkan kelas sebelum React dimuat agar tidak ada kedipan saat halaman dibuka. Logika ada di `src/app/theme/`, sedangkan navbar dan tombolnya ada di `src/app/layout/`.
 
 ### Menambah warna sendiri
 

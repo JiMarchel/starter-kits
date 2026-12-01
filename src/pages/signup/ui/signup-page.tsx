@@ -4,7 +4,7 @@ import { SignupForm } from '@/shared/ui/signup-form'
 
 export function SignupPage() {
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
+    <div className="flex flex-1 items-center justify-center p-6">
       <SignupForm
         switchLink={
           <>
@@ -12,6 +12,6 @@ export function SignupPage() {
           </>
         }
       />
-    </main>
+    </div>
   )
 }
